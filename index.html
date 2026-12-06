@@ -156,7 +156,28 @@ body.mcui #inv_sel{color:#7a5c00 !important}body.mcui #sp button{background:#6f6
 .inv-btns{display:flex;gap:8px}.inv-btns button{flex:1;height:40px;font-size:13px}
 body.mcui #inv_pv{background:#8b8b8b;box-shadow:inset 2px 2px 0 #373737,inset -2px -2px 0 #fff;color:#fff;text-shadow:2px 2px 0 #3f3f3f}
 @media(min-width:880px){#invmod .mc-win{width:min(1020px,96vw);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px 18px;align-items:start}#invmod .mc-hdr,#invmod .mc-tabs,#invmod .mc-search{grid-column:1/-1}#inv_cat{max-height:min(58vh,540px);grid-column:1;grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}#inv_side{grid-column:2}}
-</style></head><body>
+</style><style id="chat-ui">
+#chat-launch{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:24;width:54px;height:54px;border:1px solid rgba(255,255,255,.25);border-radius:16px;background:rgba(18,22,30,.72);backdrop-filter:blur(10px);color:#fff;font-size:23px;box-shadow:0 5px 18px #0005;cursor:pointer}
+#chat-win{position:fixed;left:18px;bottom:84px;width:min(340px,calc(100vw - 28px));height:min(410px,calc(100vh - 110px));z-index:29;display:none;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.2);border-radius:17px;background:rgba(19,24,34,.96);color:#eef2f7;box-shadow:0 18px 50px #0008;backdrop-filter:blur(16px);touch-action:pan-y}
+#chat-head{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:rgba(255,255,255,.07);border-bottom:1px solid #ffffff18;cursor:grab;touch-action:none;font-weight:700;font-size:14px}
+#chat-head small{font-size:11px;font-weight:400;color:#aab4c5;margin-left:6px}
+#chat-close{border:0;border-radius:9px;background:#e5484d;color:#fff;width:30px;height:30px;font-size:18px}
+#chat-log{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:7px;font-size:13px;overscroll-behavior:contain;touch-action:pan-y}
+.chat-msg{max-width:90%;padding:7px 10px;border-radius:11px;background:#ffffff12;overflow-wrap:anywhere;align-self:flex-start}
+.chat-msg.mine{align-self:flex-end;background:#3a7bd5;color:white}
+.chat-msg .who{display:block;font-size:10px;opacity:.7;margin-bottom:3px}
+#chat-compose{display:flex;gap:6px;padding:8px;border-top:1px solid #ffffff18}
+#chat-text{flex:1;min-width:0;height:40px;box-sizing:border-box;border:1px solid #ffffff24;border-radius:10px;background:#ffffff0d;color:#fff;padding:0 10px;font-size:14px;outline:none}
+#chat-send{width:58px;border:0;border-radius:10px;background:#ffc83d;color:#211900;font-weight:800}
+#chat-status{font-size:10px;color:#aab4c5;padding:0 10px 7px}
+@media(max-width:520px){#chat-win{left:10px;bottom:78px;width:min(330px,calc(100vw - 20px));height:min(390px,calc(100vh - 95px))}}
+</style></head><body><button id="chat-launch" title="チャットを開く">💬</button>
+<section id="chat-win" aria-label="チャットウィンドウ">
+ <header id="chat-head"><span>💬 ワールドチャット <small>ドラッグで移動</small></span><button id="chat-close" aria-label="閉じる">×</button></header>
+ <div id="chat-log"><div class="chat-msg"><span class="who">システム</span>チャットへようこそ！オンライン参加中なら同じルームの人と話せます。</div></div>
+ <div id="chat-compose"><input id="chat-text" maxlength="180" placeholder="メッセージを入力…" autocomplete="off"><button id="chat-send">送信</button></div>
+ <div id="chat-status">ローカルチャット</div>
+</section>
 <canvas id="c"></canvas><canvas id="handcv" width="220" height="220"></canvas>
 <div id="zl"></div><div id="zr"></div>
 <div id="jb"><div id="jk"></div></div><div id="cross">+</div><div id="mobhp"></div>
@@ -2045,4 +2066,19 @@ const ap=()=>document.body.classList.toggle('mcui',on);ap();
 const l=document.createElement('label');l.className='row';l.innerHTML='マイクラ風UI<input type="checkbox" id="uimc">';
 document.querySelector('#sp .card').insertBefore(l,document.getElementById('edl'));const c=l.querySelector('input');c.checked=on;c.onchange=()=>{on=c.checked;try{localStorage.setItem(K,on?'mc':'modern')}catch(e){}ap()}})();
 requestAnimationFrame(loop);
+</script><script>
+(()=>{const win=document.getElementById('chat-win'),launch=document.getElementById('chat-launch'),head=document.getElementById('chat-head'),log=document.getElementById('chat-log'),inp=document.getElementById('chat-text'),send=document.getElementById('chat-send'),status=document.getElementById('chat-status');
+launch.onclick=()=>{win.style.display=win.style.display==='flex'?'none':'flex';if(win.style.display==='flex')inp.focus()};
+document.getElementById('chat-close').onclick=()=>win.style.display='none';
+let drag=null;head.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,l:win.offsetLeft,t:win.offsetTop};head.setPointerCapture(e.pointerId)});
+head.addEventListener('pointermove',e=>{if(!drag)return;let l=Math.max(0,Math.min(innerWidth-win.offsetWidth,drag.l+e.clientX-drag.x)),t=Math.max(0,Math.min(innerHeight-60,drag.t+e.clientY-drag.y));win.style.left=l+'px';win.style.top=t+'px';win.style.bottom='auto'});
+head.addEventListener('pointerup',()=>drag=null);head.addEventListener('pointercancel',()=>drag=null);
+let roomBase=null,playerName='Player',roomName='main',lastSeen=0;
+try{const o=JSON.parse(localStorage.getItem('bc_fb')||'{}');if(o.url){roomBase=o.url.replace(/\\/$/,'')+'/rooms/'+(o.room||'main');playerName=o.name||'Player';roomName=o.room||'main'}}catch(e){}
+try{const o=JSON.parse(sessionStorage.getItem('bc_online')||'{}');if(o.name)playerName=o.name;if(o.room)roomName=o.room;if(o.addr&&/^https?:/i.test(o.addr))roomBase=o.addr.replace(/\\/$/,'')+'/rooms/'+roomName}catch(e){}
+const add=(who,msg,mine=false)=>{const d=document.createElement('div');d.className='chat-msg'+(mine?' mine':'');const n=document.createElement('span');n.className='who';n.textContent=who;const b=document.createElement('div');b.textContent=msg;d.append(n,b);log.appendChild(d);while(log.children.length>100)log.removeChild(log.firstChild);log.scrollTop=log.scrollHeight};
+const sendMsg=async()=>{const msg=inp.value.trim();if(!msg)return;inp.value='';add(playerName,msg,true);if(roomBase){try{await fetch(roomBase+'/chat.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:playerName,m:msg,t:Date.now()})});status.textContent='オンライン: '+roomName}catch(e){status.textContent='送信失敗・ローカル表示中'}}};
+send.onclick=sendMsg;inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendMsg()}});
+if(roomBase){status.textContent='オンラインチャット準備中: '+roomName;const poll=async()=>{try{const r=await fetch(roomBase+'/chat.json');if(!r.ok)return;const data=await r.json();const rows=Object.entries(data||{}).map(([k,v])=>({...v,k})).filter(v=>v&&v.t>lastSeen).sort((a,b)=>a.t-b.t);for(const v of rows){lastSeen=Math.max(lastSeen,v.t||0);if(v.n!==playerName)add(v.n||'Player',v.m||'')}status.textContent='オンライン: '+roomName}catch(e){status.textContent='オンライン接続待ち'}};poll();setInterval(poll,2500)}
+})();
 </script></body></html>
